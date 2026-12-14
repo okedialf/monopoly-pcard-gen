@@ -23,8 +23,14 @@ source ./.venv/bin/activate
 # install Pillow
 pip install Pillow
 
-# generate the images
+# generate the images (default: UK edition into output/)
 python generate.py
+
+# or generate the Las Vegas edition into output/las-vegas/
+python generate.py --edition las-vegas
+
+# or point to a custom data directory
+python generate.py --data-dir path/to/edition --output-dir path/to/output
 ```
 
 [Pillow]: https://pillow.readthedocs.io/
@@ -73,6 +79,10 @@ Each property colour is given a letter in the order they are on the board starti
 ### chance.csv & community_chest.csv
 
 `Index,Text` (e.g. `CH1`–`CH16` and `CC1`–`CC16`).
+
+### Editions & `edition.json`
+
+Built-in presets live in `editions/<name>/` (e.g. [`editions/las-vegas/`](editions/las-vegas)). An optional `edition.json` in the data directory can customise labels and deck styles (e.g. `station_plural`, `decks.chance`, `decks.community_chest`), and an optional `images/` subfolder overrides root `images/`.
 
 ## Licence
 
