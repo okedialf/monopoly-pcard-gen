@@ -438,24 +438,50 @@ def generate_utility_front(
 def generate_action_card_front(
     card: ActionCard,
     config: EditionConfig,
+    data_dir: str = ".",
     output_dir: str = "output",
 ) -> None:
-    """Generate the front of a Chance or Community Chest card."""
+    """Generate the front of a Chance or Community Chest card matching the Title Deed theme."""
     style = config.decks[card.deck]
+    image_key = "CH" if card.deck == "chance" else "CC"
     with Image.new("RGB", CARD_SIZE, "#FFFFFF") as canvas:
         draw = ImageDraw.Draw(canvas)
         draw_card_frame(draw)
 
-        draw.rounded_rectangle((36, 36, 494, 148), 24, style["bg"])
-        draw.text((265, 92), style["title"], style["fg"], ACTION_TITLE_FONT, anchor="mm")
+        with Image.open(resolve_image_path(image_key, data_dir)) as head_image:
+            head_image = head_image.resize((494, 154)).convert("RGBA")
+            canvas.paste(head_image, (18, 18, 18 + 494, 18 + 154))
 
-        lines = wrap_text(draw, card.text, ACTION_BODY_FONT, 420)
-        line_height = 48
+        draw.rounded_rectangle((40, 108, 44 + 443 + 4, 112 + 112 + 4), 30, "#FFFFFF")
+        draw.rounded_rectangle((44, 112, 44 + 443, 112 + 112), 26, style["bg"])
+        draw.text(
+            (266, 130),
+            "ACTION CARD",
+            style["fg"],
+            TITLE_DEED_FONT,
+            anchor="mt",
+        )
+        banner_title = style["title"].title()
+        title_font = fit_font(draw, banner_title, "lora.ttf", 48, 415)
+        draw.text((266, 180), banner_title, style["fg"], title_font, anchor="mm")
+
+        lines = wrap_text(draw, card.text, ACTION_BODY_FONT, 430)
+        line_height = 46
         total_height = len(lines) * line_height
-        y = 445 - total_height // 2
+        y = 430 - total_height // 2
         for line in lines:
             draw.text((265, y), line, "#000000", ACTION_BODY_FONT, anchor="mt")
             y += line_height
+
+        draw.rectangle((18, 630, 511, 781), fill="#E0E0E0", outline="#808080", width=2)
+        footer_font = ImageFont.FreeTypeFont("inter.ttf", 22)
+        draw.text(
+            (265, 705),
+            f"{config.name} • {style['title'].title()}",
+            "#333333",
+            footer_font,
+            anchor="mm",
+        )
 
         canvas.save(os.path.join(output_dir, f"{card.index}-A.png"))
 
@@ -463,27 +489,52 @@ def generate_action_card_front(
 def generate_action_card_back(
     card: ActionCard,
     config: EditionConfig,
+    data_dir: str = ".",
     output_dir: str = "output",
 ) -> None:
-    """Generate the back of a Chance or Community Chest card."""
+    """Generate the back of a Chance or Community Chest card matching the mortgaged back theme."""
     style = config.decks[card.deck]
+    image_key = "CH" if card.deck == "chance" else "CC"
     with Image.new("RGB", CARD_SIZE, "#FFFFFF") as canvas:
         draw = ImageDraw.Draw(canvas)
         draw_card_frame(draw)
 
-        draw.rounded_rectangle((28, 28, 501, 771), 26, style["bg"])
-        draw.rounded_rectangle(
-            (44, 44, 485, 755), 20, outline=style["fg"], width=4
-        )
+        draw.rectangle((18, 172, 511, 781), fill="#464646")
+
+        with Image.open(resolve_image_path(image_key, data_dir)) as head_image:
+            head_image = ImageOps.grayscale(head_image.resize((494, 154)).convert("RGBA"))
+            canvas.paste(head_image, (18, 18, 18 + 494, 18 + 154))
+
+        draw.rounded_rectangle((40, 108, 44 + 443 + 4, 112 + 112 + 4), 30, "#FFFFFF")
+        draw.rounded_rectangle((44, 112, 44 + 443, 112 + 112), 26, style["bg"])
         draw.text(
-            (265, 310),
-            style["emblem"],
+            (266, 130),
+            config.name.upper(),
             style["fg"],
+            TITLE_DEED_FONT,
+            anchor="mt",
+        )
+        banner_title = style["title"].title()
+        title_font = fit_font(draw, banner_title, "lora.ttf", 48, 415)
+        draw.text((266, 180), banner_title, style["fg"], title_font, anchor="mm")
+
+        draw.text(
+            (265, 405),
+            style["emblem"],
+            "#FFFFFF",
             ACTION_EMBLEM_FONT,
             anchor="mm",
         )
-        title_font = fit_font(draw, style["title"], "inter-bold.ttf", 44, 390)
-        draw.text((265, 520), style["title"], style["fg"], title_font, anchor="mm")
+        draw.line((39, 613, 490, 613), fill="#FFFFFF", width=4)
+        footer_font = ImageFont.FreeTypeFont("inter-medium.ttf", 24)
+        draw.text(
+            (265, 695),
+            f"Draw a {banner_title} card\nand follow its instructions.",
+            "#FFFFFF",
+            footer_font,
+            anchor="mm",
+            align="center",
+        )
 
         canvas.save(os.path.join(output_dir, f"{card.index}-B.png"))
 
@@ -527,10 +578,10 @@ def generate_all(data_dir: str = ".", output_dir: str = "output") -> int:
             for action_card in read_action_cards(deck_path, deck):
                 print(action_card.index)
                 generate_action_card_front(
-                    action_card, config=config, output_dir=output_dir
+                    action_card, config=config, data_dir=data_dir, output_dir=output_dir
                 )
                 generate_action_card_back(
-                    action_card, config=config, output_dir=output_dir
+                    action_card, config=config, data_dir=data_dir, output_dir=output_dir
                 )
                 count += 1
 
