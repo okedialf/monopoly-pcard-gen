@@ -537,14 +537,30 @@ def generate_all(data_dir: str = ".", output_dir: str = "output") -> int:
     return count
 
 
+def available_editions() -> list[str]:
+    """Return available built-in edition names."""
+    editions = ["uk"]
+    if os.path.isdir("editions"):
+        editions.extend(
+            sorted(
+                name
+                for name in os.listdir("editions")
+                if os.path.isdir(os.path.join("editions", name))
+            )
+        )
+    return editions
+
+
 def parse_args() -> argparse.Namespace:
+    editions = available_editions()
     parser = argparse.ArgumentParser(
         description="Generate Monopoly Title Deed, Chance, and Community Chest cards."
     )
     parser.add_argument(
         "--edition",
         default="uk",
-        help="Edition preset to generate (default: 'uk', or e.g. 'las-vegas').",
+        choices=editions,
+        help=f"Edition preset to generate (default: 'uk'; available: {', '.join(editions)}).",
     )
     parser.add_argument(
         "--data-dir",
