@@ -29,7 +29,7 @@ python generate.py
 
 [Pillow]: https://pillow.readthedocs.io/
 
-Properties are read in from [`properties.csv`](properties.csv), with images read in from the [`images`](images) folder, and the results will be dropped into the [`output`](output) folder.
+Properties are read in from [`properties.csv`](properties.csv), stations from [`stations.csv`](stations.csv), utilities from [`utilities.csv`](utilities.csv), and Chance / Community Chest decks from [`chance.csv`](chance.csv) and [`community_chest.csv`](community_chest.csv), with images read in from the [`images`](images) folder, and the results will be dropped into the [`output`](output) folder.
 
 You should now have property cards like these:
 
@@ -61,6 +61,18 @@ The template for the [front](front.png) and [back](back.png) are in the root fol
 | Mortgage repayment                   |
 
 Each property colour is given a letter in the order they are on the board starting from GO. A1 to H2.
+
+### stations.csv
+
+`Index,Name,Rent 1,Rent 2,Rent 3,Rent 4,Mortgage,Repayment` (e.g. `S1`–`S4`, with header images `images/S1.png`–`images/S4.png`).
+
+### utilities.csv
+
+`Index,Name,One Utility Multiplier,Both Utilities Multiplier,Mortgage,Repayment` (e.g. `U1`–`U2`, with header images `images/U1.png`–`images/U2.png`).
+
+### chance.csv & community_chest.csv
+
+`Index,Text` (e.g. `CH1`–`CH16` and `CC1`–`CC16`).
 
 ## Licence
 
